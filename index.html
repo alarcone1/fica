@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#FFFDF7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Fika Puzzle - Bloques Magnéticos</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+
+<body>
+  <div id="app">
+    <!-- Pantalla de Inicio -->
+    <div id="start-screen" class="screen active">
+      <div class="start-layout">
+        <!-- Contenido principal (izquierda/centro) -->
+        <div class="start-main">
+          <div class="container">
+            <h1 class="logo">Fika Puzzle</h1>
+            <p class="tagline">Bloques Magnéticos</p>
+
+            <div class="level-selector">
+              <h2>Selecciona Dificultad</h2>
+              <div class="levels">
+                <button class="level-btn" data-size="4">
+                  <span class="level-name">Principiante</span>
+                  <span class="level-size">4x4</span>
+                </button>
+                <button class="level-btn" data-size="5">
+                  <span class="level-name">Fácil</span>
+                  <span class="level-size">5x5</span>
+                </button>
+                <button class="level-btn" data-size="6">
+                  <span class="level-name">Medio</span>
+                  <span class="level-size">6x6</span>
+                </button>
+                <button class="level-btn" data-size="7">
+                  <span class="level-name">Difícil</span>
+                  <span class="level-size">7x7</span>
+                </button>
+                <button class="level-btn" data-size="8">
+                  <span class="level-name">Experto</span>
+                  <span class="level-size">8x8</span>
+                </button>
+                <button class="level-btn" data-size="9">
+                  <span class="level-name">Maestro</span>
+                  <span class="level-size">9x9</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="image-selector">
+              <h2>Selecciona Imagen</h2>
+              <div class="image-options">
+                <button class="image-btn active" data-source="placeholder">
+                  <i data-lucide="image" class="icon"></i>
+                  <span>Placeholder</span>
+                </button>
+                <button class="image-btn" data-source="upload">
+                  <i data-lucide="upload" class="icon"></i>
+                  <span>Subir Imagen</span>
+                </button>
+                <button class="image-btn" data-source="ai">
+                  <i data-lucide="sparkles" class="icon"></i>
+                  <span>Generar con IA</span>
+                </button>
+              </div>
+              <input type="file" id="image-upload" accept="image/*" style="display: none;">
+
+              <!-- Panel de generación con IA -->
+              <div id="ai-prompt-container" style="display: none;">
+                <!-- Rate Limiter -->
+                <div id="rate-limit-container"></div>
+                
+                <!-- Prompts Predefinidos -->
+                <div id="prompt-predefined-section"></div>
+                
+                <!-- Opciones de Estilo -->
+                <div id="prompt-style-section"></div>
+                
+                <!-- Historial de Prompts -->
+                <div id="prompt-history-section"></div>
+                
+                <!-- Campo de prompt personalizado -->
+                <div class="ai-prompt-row">
+                  <textarea id="ai-prompt" placeholder="O escribe tu propia descripción..."></textarea>
+                </div>
+                
+                <!-- Botón de generar -->
+                <button id="generate-ai-btn" class="btn-generate-ai">
+                  <i data-lucide="sparkles" class="icon"></i>
+                  <span>Generar Imagen</span>
+                </button>
+                
+                <!-- Indicador de progreso -->
+                <div id="ai-loading" class="ai-loading hidden">
+                  <div class="ai-spinner"></div>
+                  <span>Creando tu imagen...</span>
+                </div>
+              </div>
+            </div>
+
+            <button id="start-btn" class="btn-primary">Comenzar</button>
+          </div>
+        </div>
+
+        <!-- Galería lateral derecha -->
+        <div class="gallery-panel">
+          <div class="gallery-header">
+            <i data-lucide="gallery-horizontal-end" class="icon"></i>
+            <span>Gallery</span>
+          </div>
+          <!-- Controles de filtro -->
+          <div id="gallery-controls"></div>
+          <!-- Thumbnails -->
+          <div id="gallery-thumbnails" class="gallery-thumbnails">
+            <!-- Los thumbnails se renderizan dinámicamente desde gallery.js -->
+          </div>
+          <!-- Controles de backup -->
+          <div id="backup-controls"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pantalla del Juego -->
+    <div id="game-screen" class="screen">
+      <div class="game-header">
+        <button id="back-btn" class="btn-icon">
+          <i data-lucide="arrow-left"></i>
+        </button>
+
+        <div class="game-stats">
+          <div class="stat-chip">
+            <i data-lucide="grid-3x3" class="stat-icon"></i>
+            <span id="level-indicator">5x5</span>
+          </div>
+          <div class="stat-chip">
+            <i data-lucide="clock" class="stat-icon"></i>
+            <span id="timer">00:00</span>
+          </div>
+          <div class="stat-chip">
+            <i data-lucide="puzzle" class="stat-icon"></i>
+            <span id="progress">0/25</span>
+          </div>
+          <div class="stat-chip">
+            <i data-lucide="move" class="stat-icon"></i>
+            <span id="moves-counter">0</span>
+          </div>
+        </div>
+
+        <button id="hint-btn" class="btn-icon">
+          <i data-lucide="lightbulb"></i>
+        </button>
+      </div>
+
+      <div id="puzzle-container">
+        <div id="puzzle-grid"></div>
+      </div>
+
+      <div id="hint-overlay" class="hidden">
+        <img id="hint-image" src="" alt="Vista previa">
+      </div>
+    </div>
+
+    <!-- Pantalla de Victoria -->
+    <div id="victory-screen" class="screen">
+      <canvas id="victory-canvas"></canvas>
+      <div class="victory-content">
+        <h1 class="victory-title">¡Fika!</h1>
+        <p class="victory-subtitle">¡Puzzle completado!</p>
+        <div class="victory-stats">
+          <div class="stat">
+            <i data-lucide="clock" class="stat-icon-lg"></i>
+            <span class="stat-label">Tiempo</span>
+            <span id="victory-time" class="stat-value">00:00</span>
+          </div>
+          <div class="stat">
+            <i data-lucide="move" class="stat-icon-lg"></i>
+            <span class="stat-label">Movimientos</span>
+            <span id="victory-moves" class="stat-value">0</span>
+          </div>
+        </div>
+        <button id="return-btn" class="btn-primary">
+          <i data-lucide="home"></i>
+          <span>Volver</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts del juego -->
+  <script src="js/notify.js"></script>
+  <script src="js/puzzle.js"></script>
+  <script src="js/magnetic.js"></script>
+  <script src="js/drag-drop.js"></script>
+  <script src="js/victory.js"></script>
+  <script src="js/gemini.js"></script>
+  <script src="js/gallery.js"></script>
+  <!-- Nuevos módulos -->
+  <script src="js/rate-limiter.js"></script>
+  <script src="js/prompt-manager.js"></script>
+  <script src="js/backup-manager.js"></script>
+  <script src="js/app.js"></script>
+
+  <!-- Inicializar Lucide Icons -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+    });
+  </script>
+</body>
+
+</html>

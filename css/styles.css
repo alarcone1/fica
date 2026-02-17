@@ -1,0 +1,1592 @@
+/* ===========================================
+   FIKA PUZZLE — Paleta de Colores "Fika"
+   Sistema de Iluminación Cromática sobre Lino
+   Prohibición estricta de sombras negras/grises
+   =========================================== */
+
+/* Reset y Base */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+  /* 1. El Sustrato — Fondo Base (Lino) */
+  --lino: #FFFDF7;
+  --lino-warm: #FFF8EE;
+  --lino-soft: #F5F0E8;
+
+  /* 2. Los Interactores — Acción y Elevación */
+  --mandarina: #F4A261;
+  --mandarina-light: #F7BE8E;
+
+  /* 3. El Sistema de Feedback */
+  --menta: #A8E6CF;
+  --menta-light: #C5F0DC;
+  --coral: #FF6F61;
+  --coral-light: #FF9A90;
+
+  /* 4. Texto sobre Lino */
+  --text-primary: #3A3A3A;
+  --text-secondary: #8A8A7A;
+  --text-muted: #B5B5A5;
+
+  /* 5. Sombras Cromáticas (Glow System) — NUNCA negro */
+  --mandarina-glow: #F4A261;
+  --menta-glow: #A8E6CF;
+  --coral-glow: #FF6F61;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--lino);
+  color: var(--text-primary);
+}
+
+#app {
+  height: 100%;
+  width: 100%;
+}
+
+/* ============== SCREENS ============== */
+.screen {
+  display: none;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+.screen.active {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ============== PANTALLA DE INICIO ============== */
+#start-screen {
+  background: var(--lino);
+  overflow: hidden;
+}
+
+/* Layout de dos columnas: contenido + galería */
+.start-layout {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+
+.start-main {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.container {
+  width: 100%;
+  max-width: 500px;
+  text-align: center;
+}
+
+.logo {
+  font-size: 3rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--coral) 0%, var(--mandarina) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 0.5rem;
+  letter-spacing: -2px;
+  filter: drop-shadow(0 4px 15px rgba(255, 111, 97, 0.3));
+}
+
+.tagline {
+  font-size: 1.2rem;
+  color: var(--text-secondary);
+  margin-bottom: 2rem;
+}
+
+/* ============== GALERÍA LATERAL ============== */
+.gallery-panel {
+  width: 140px;
+  background: var(--lino-warm);
+  border-left: 1px solid var(--lino-soft);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.gallery-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border-bottom: 1px solid var(--lino-soft);
+}
+
+.gallery-header .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.gallery-thumbnails {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Thumbnail individual */
+.gallery-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9/16;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  flex-shrink: 0;
+  border: 2px solid transparent;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  background: var(--lino-soft);
+}
+
+.gallery-thumb:hover {
+  border-color: var(--mandarina);
+  box-shadow: 0 0 15px rgba(244, 162, 97, 0.3), 0 4px 12px rgba(0, 0, 0, 0.05);
+  transform: translateY(-2px);
+}
+
+.gallery-thumb.active {
+  border-color: var(--coral);
+  box-shadow: 0 0 15px rgba(255, 111, 97, 0.3), 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.gallery-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Botón favorito - Estilo Fika */
+.gallery-thumb-favorite {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 28px;
+  height: 28px;
+  background: rgba(255, 253, 247, 0.95);
+  border: 2px solid var(--mandarina);
+  border-radius: 8px;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 8px rgba(244, 162, 97, 0.3);
+}
+
+.gallery-thumb-favorite:hover {
+  background: var(--mandarina);
+  box-shadow: 0 0 12px var(--mandarina-glow), 0 4px 12px rgba(244, 162, 97, 0.4);
+  transform: translateY(-1px);
+}
+
+.gallery-thumb-favorite.active {
+  background: var(--mandarina);
+  display: flex;
+  box-shadow: 0 0 15px var(--mandarina-glow);
+}
+
+.gallery-thumb-favorite.active:hover {
+  background: var(--mandarina-light);
+}
+
+.gallery-thumb:hover .gallery-thumb-favorite {
+  display: flex;
+}
+
+.gallery-thumb-favorite svg {
+  width: 14px;
+  height: 14px;
+  color: var(--mandarina);
+  transition: color 0.2s ease;
+}
+
+.gallery-thumb-favorite:hover svg,
+.gallery-thumb-favorite.active svg {
+  color: white;
+}
+
+/* Botón eliminar - Estilo Fika */
+.gallery-thumb-delete {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  background: rgba(255, 253, 247, 0.95);
+  border: 2px solid var(--coral);
+  border-radius: 8px;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 8px rgba(255, 111, 97, 0.3);
+}
+
+.gallery-thumb:hover .gallery-thumb-delete {
+  display: flex;
+}
+
+.gallery-thumb-delete:hover {
+  background: var(--coral);
+  box-shadow: 0 0 12px var(--coral-glow), 0 4px 12px rgba(255, 111, 97, 0.4);
+  transform: translateY(-1px);
+}
+
+.gallery-thumb-delete svg {
+  width: 14px;
+  height: 14px;
+  color: var(--coral);
+  transition: color 0.2s ease;
+}
+
+.gallery-thumb-delete:hover svg {
+  color: white;
+}
+
+/* Badge NUEVA - Estilo Fika */
+.gallery-thumb-new {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: var(--menta);
+  color: white;
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 12px;
+  letter-spacing: 0.5px;
+  box-shadow: 0 0 10px var(--menta-glow), 0 2px 6px rgba(168, 230, 207, 0.4);
+  z-index: 2;
+}
+
+/* Tabs Minimalistas - Estilo Fika */
+.gallery-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--lino-soft);
+  position: relative;
+}
+
+.gallery-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+.gallery-tab::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%) scaleX(0);
+  width: 20px;
+  height: 3px;
+  background: var(--mandarina);
+  border-radius: 2px;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.gallery-tab:hover {
+  color: var(--mandarina);
+  background: rgba(244, 162, 97, 0.1);
+}
+
+.gallery-tab.active {
+  color: var(--mandarina);
+}
+
+.gallery-tab.active::after {
+  transform: translateX(-50%) scaleX(1);
+}
+
+.gallery-tab svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Selector de ordenamiento - Estilo Fika */
+.gallery-sort {
+  padding: 8px;
+  border-bottom: 1px solid var(--lino-soft);
+}
+
+.gallery-sort select {
+  width: 100%;
+  padding: 8px 12px;
+  background: var(--lino);
+  border: 2px solid var(--lino-soft);
+  border-radius: 8px;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.gallery-sort select:hover,
+.gallery-sort select:focus {
+  border-color: var(--mandarina);
+  box-shadow: 0 0 8px rgba(244, 162, 97, 0.2);
+}
+
+/* Estado vacío de la galería */
+.gallery-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 20px 10px;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  text-align: center;
+}
+
+.gallery-empty svg {
+  width: 28px;
+  height: 28px;
+  opacity: 0.4;
+}
+
+/* ============== PANEL DE BACKUP - Estilo Fika ============== */
+.backup-section {
+  padding: 12px;
+  border-top: 1px solid var(--lino-soft);
+  background: var(--lino-warm);
+}
+
+.backup-section h3 {
+  font-size: 0.8rem;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.backup-info {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.backup-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.btn-backup-export,
+.btn-backup-import,
+.btn-backup-cleanup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--lino);
+  border: 2px solid var(--lino-soft);
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  width: 100%;
+  text-align: left;
+}
+
+.btn-backup-export:hover {
+  border-color: var(--mandarina);
+  color: var(--mandarina);
+  box-shadow: 0 0 10px rgba(244, 162, 97, 0.3);
+  transform: translateY(-1px);
+}
+
+.btn-backup-import:hover {
+  border-color: var(--menta);
+  color: #2d8a6e;
+  box-shadow: 0 0 10px rgba(168, 230, 207, 0.4);
+  transform: translateY(-1px);
+}
+
+.btn-backup-cleanup:hover {
+  border-color: var(--coral);
+  color: var(--coral);
+  box-shadow: 0 0 10px rgba(255, 111, 97, 0.3);
+  transform: translateY(-1px);
+}
+
+.btn-backup-export svg,
+.btn-backup-import svg,
+.btn-backup-cleanup svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* Backup Tabs - Estilo Fika (igual que gallery-tabs) */
+.backup-section {
+  padding: 12px;
+  border-top: 1px solid var(--lino-soft);
+  background: var(--lino-warm);
+}
+
+.backup-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.backup-header h3 {
+  font-size: 0.75rem;
+  color: var(--text-primary);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.backup-info-text {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+}
+
+.backup-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  position: relative;
+}
+
+.backup-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+.backup-tab::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%) scaleX(0);
+  width: 20px;
+  height: 3px;
+  background: var(--mandarina);
+  border-radius: 2px;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.backup-tab:hover {
+  color: var(--mandarina);
+  background: rgba(244, 162, 97, 0.1);
+}
+
+.backup-tab:hover::after {
+  transform: translateX(-50%) scaleX(0.5);
+}
+
+.backup-tab[data-action="import"]:hover {
+  color: #2d8a6e;
+  background: rgba(168, 230, 207, 0.15);
+}
+
+.backup-tab[data-action="import"]::after {
+  background: var(--menta);
+}
+
+.backup-tab[data-action="cleanup"]:hover {
+  color: var(--coral);
+  background: rgba(255, 111, 97, 0.1);
+}
+
+.backup-tab[data-action="cleanup"]::after {
+  background: var(--coral);
+}
+
+.backup-tab svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Tooltips estilo Fika */
+[data-tooltip] {
+  position: relative;
+}
+
+[data-tooltip]::before {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  background: var(--coral);
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border-radius: 10px;
+  white-space: nowrap;
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+  pointer-events: none;
+  box-shadow: 0 4px 15px rgba(255, 111, 97, 0.4);
+}
+
+[data-tooltip]::after {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%) translateY(100%);
+  border: 6px solid transparent;
+  border-top-color: var(--coral);
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+  pointer-events: none;
+}
+
+[data-tooltip]:hover::before,
+[data-tooltip]:hover::after {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ============== PANEL DE GENERACIÓN IA ============== */
+.api-key-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.api-key-row .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.api-key-row input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid var(--lino-soft);
+  border-radius: 8px;
+  background: var(--lino);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-family: monospace;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.api-key-row input:focus {
+  border-color: var(--mandarina);
+}
+
+.ai-prompt-row {
+  display: flex;
+  gap: 8px;
+}
+
+.ai-prompt-row input {
+  flex: 1;
+}
+
+.ai-prompt-row button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 14px;
+  background: var(--mandarina);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.85rem;
+  transition: background 0.2s ease;
+  white-space: nowrap;
+}
+
+.ai-prompt-row button:hover {
+  background: var(--coral);
+}
+
+.ai-prompt-row button .icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Indicador de carga para generación IA */
+.ai-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.ai-loading.hidden {
+  display: none;
+}
+
+.ai-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--lino-soft);
+  border-top: 2px solid var(--mandarina);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ============== SELECTOR DE NIVELES ============== */
+.level-selector {
+  margin-bottom: 2rem;
+}
+
+.level-selector h2 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+
+.levels {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.level-btn {
+  background: var(--lino-warm);
+  border: 2px solid var(--lino-soft);
+  border-radius: 12px;
+  padding: 15px 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.level-btn:hover {
+  background: var(--lino-soft);
+  border-color: var(--mandarina);
+  transform: translateY(-2px);
+  /* Mandarina Glow — hover proyecta luz mandarina */
+  box-shadow: 0 6px 20px rgba(244, 162, 97, 0.25);
+}
+
+.level-btn.selected {
+  background: var(--mandarina);
+  border-color: var(--mandarina);
+  color: white;
+  /* Mandarina Glow activa */
+  box-shadow:
+    0 4px 15px rgba(244, 162, 97, 0.4),
+    0 0 30px rgba(244, 162, 97, 0.2);
+}
+
+.level-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.level-size {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.level-btn.selected .level-size {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* ============== SELECTOR DE IMAGEN ============== */
+.image-selector {
+  margin-bottom: 2rem;
+}
+
+.image-selector h2 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+
+.image-options {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.image-btn {
+  background: var(--lino-warm);
+  border: 2px solid var(--lino-soft);
+  border-radius: 10px;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.image-btn:hover {
+  background: var(--lino-soft);
+  border-color: var(--mandarina);
+  box-shadow: 0 4px 12px rgba(244, 162, 97, 0.2);
+}
+
+.image-btn.active {
+  background: var(--mandarina);
+  border-color: var(--mandarina);
+  color: white;
+  box-shadow: 0 4px 15px rgba(244, 162, 97, 0.35);
+}
+
+.image-btn .icon {
+  font-size: 1.2rem;
+}
+
+#ai-prompt-container {
+  margin-top: 15px;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+#ai-prompt {
+  flex: 1;
+  min-width: 200px;
+  padding: 12px 16px;
+  border: 2px solid var(--lino-soft);
+  border-radius: 8px;
+  background: white;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+#ai-prompt:focus {
+  outline: none;
+  border-color: var(--mandarina);
+  box-shadow: 0 0 12px rgba(244, 162, 97, 0.2);
+}
+
+#generate-ai-btn {
+  padding: 12px 20px;
+  background: var(--menta);
+  border: none;
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+#generate-ai-btn:hover {
+  background: var(--menta-light);
+  transform: translateY(-1px);
+  /* Menta Glow */
+  box-shadow: 0 4px 15px rgba(168, 230, 207, 0.5);
+}
+
+/* ============== BOTÓN PRINCIPAL (CTA) ============== */
+.btn-primary {
+  width: 100%;
+  padding: 16px 32px;
+  background: linear-gradient(135deg, var(--coral) 0%, var(--coral-light) 100%);
+  border: none;
+  border-radius: 12px;
+  color: white;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  /* Coral Glow — CTA proyecta coral sobre el lino */
+  box-shadow:
+    0 10px 30px rgba(255, 111, 97, 0.4),
+    0 0 40px rgba(255, 111, 97, 0.25),
+    0 0 60px rgba(255, 111, 97, 0.15);
+}
+
+.btn-primary:disabled {
+  background: var(--lino-soft);
+  color: var(--text-muted);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ============== PANTALLA DEL JUEGO ============== */
+#game-screen {
+  background: var(--lino);
+}
+
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--lino-warm);
+  border-bottom: 1px solid var(--lino-soft);
+  gap: 8px;
+}
+
+.btn-icon {
+  width: 40px;
+  height: 40px;
+  background: var(--lino-soft);
+  border: none;
+  border-radius: 10px;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.btn-icon:hover {
+  background: var(--mandarina);
+  color: white;
+}
+
+.btn-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ============== STAT CHIPS (Header horizontal) ============== */
+.game-stats {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  justify-content: center;
+}
+
+.stat-chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--lino-soft);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.stat-chip .stat-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+#level-indicator {
+  font-size: 0.8rem;
+  color: var(--text-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+#timer {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+#progress {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--coral);
+}
+
+#moves-counter {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* ============== CONTENEDOR DEL PUZZLE ============== */
+#puzzle-container {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  overflow: hidden;
+}
+
+#puzzle-grid {
+  position: relative;
+  width: 100%;
+  max-width: calc(100vh * 9 / 16 - 100px);
+  aspect-ratio: 9/16;
+  background: var(--lino-soft);
+  border-radius: 12px;
+  overflow: hidden;
+  /* Mandarina Glow sutil en el borde del grid */
+  box-shadow: 0 4px 25px rgba(244, 162, 97, 0.15);
+}
+
+/* ============== PIEZAS DEL PUZZLE ============== */
+.puzzle-piece {
+  position: absolute;
+  cursor: grab;
+  touch-action: none;
+  border-radius: 3px;
+  overflow: hidden;
+  /* Transición suave para movimientos */
+  transition: left 0.25s ease, top 0.25s ease, opacity 0.2s ease;
+  /* SIN contornos, SIN glows, SIN bordes iluminados */
+  outline: none;
+  border: none;
+  box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.puzzle-piece * {
+  pointer-events: none;
+}
+
+/* Pieza en vuelo — solo z-index y escala, SIN glow */
+.puzzle-piece.dragging {
+  z-index: 1000 !important;
+  transform: scale(1.02);
+  opacity: 0.85;
+}
+
+/* Magnética, correcta, seleccionada — SIN efectos visuales */
+.puzzle-piece.magnetic,
+.puzzle-piece.correct,
+.puzzle-piece.selected {
+  box-shadow: none;
+  border: none;
+  outline: none;
+}
+
+/* Imagen de fondo de cada pieza */
+.puzzle-piece-inner {
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  pointer-events: none;
+}
+
+/* ============== HINT OVERLAY ============== */
+#hint-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 253, 247, 0.92);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease;
+  /* Efecto de desenfoque para el lino */
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+#hint-overlay.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+#hint-image {
+  max-width: 90%;
+  max-height: 90%;
+  border-radius: 12px;
+  /* Mandarina Glow en la imagen de pista */
+  box-shadow:
+    0 8px 30px rgba(244, 162, 97, 0.3),
+    0 0 50px rgba(244, 162, 97, 0.15);
+}
+
+/* ============== PANTALLA DE VICTORIA ============== */
+#victory-screen {
+  position: relative;
+  background: var(--lino);
+}
+
+#victory-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.victory-content {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  padding: 40px;
+  text-align: center;
+  background: linear-gradient(to bottom, transparent 0%, rgba(255, 253, 247, 0.85) 50%, var(--lino) 100%);
+}
+
+.victory-title {
+  font-size: 4rem;
+  font-weight: 800;
+  /* Coral Glow — hito de victoria */
+  background: linear-gradient(135deg, var(--coral) 0%, var(--mandarina) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 0.5rem;
+  animation: pulse 2s ease-in-out infinite;
+  /* Coral Glow proyectado */
+  filter: drop-shadow(0 0 25px rgba(255, 111, 97, 0.5));
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+.victory-subtitle {
+  font-size: 1.3rem;
+  color: var(--text-secondary);
+  margin-bottom: 2rem;
+}
+
+.victory-stats {
+  display: flex;
+  gap: 40px;
+  margin-bottom: 3rem;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.stat-icon-lg {
+  width: 24px;
+  height: 24px;
+  color: var(--mandarina);
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+}
+
+.stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+#return-btn {
+  max-width: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+#return-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ============== LUCIDE ICONS GLOBAL ============== */
+.icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+/* ============== ANIMACIONES ============== */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.screen.active .container>* {
+  animation: slideIn 0.5s ease forwards;
+}
+
+.screen.active .container>*:nth-child(1) {
+  animation-delay: 0.1s;
+}
+
+.screen.active .container>*:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.screen.active .container>*:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.screen.active .container>*:nth-child(4) {
+  animation-delay: 0.4s;
+}
+
+/* ============== RESPONSIVE ============== */
+@media (max-width: 480px) {
+  .logo {
+    font-size: 2.5rem;
+  }
+
+  .levels {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .victory-title {
+    font-size: 3rem;
+  }
+
+  .victory-stats {
+    gap: 30px;
+  }
+}
+
+@media (min-aspect-ratio: 9/16) {
+  #puzzle-grid {
+    height: calc(100vh - 150px);
+    width: auto;
+    max-width: none;
+    aspect-ratio: 9/16;
+  }
+}
+
+/* ============== SCROLLBAR (Glow cromático) ============== */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--lino);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--lino-soft);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--mandarina);
+}
+
+/* ===========================================
+   SISTEMA DE NOTIFICACIONES FIKA
+   Toasts + Modales con paleta Fika
+   =========================================== */
+
+/* --- Contenedor de Toasts --- */
+#fika-toast-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 10px;
+  max-width: 380px;
+  pointer-events: none;
+}
+
+/* --- Toast Individual --- */
+.fika-toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: var(--lino);
+  border: 1.5px solid var(--lino-soft);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  pointer-events: all;
+  transform: translateX(120%);
+  opacity: 0;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.3s ease;
+}
+
+.fika-toast-visible {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.fika-toast-exiting {
+  transform: translateX(120%);
+  opacity: 0;
+  transition: transform 0.25s ease-in, opacity 0.2s ease;
+}
+
+/* Ícono del toast */
+.fika-toast-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* Mensaje del toast */
+.fika-toast-message {
+  flex: 1;
+  line-height: 1.4;
+}
+
+/* Botón cerrar */
+.fika-toast-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 4px;
+  border-radius: 6px;
+  transition: color 0.2s, background 0.2s;
+  flex-shrink: 0;
+}
+
+.fika-toast-close:hover {
+  color: var(--text-primary);
+  background: var(--lino-soft);
+}
+
+/* --- Variantes de color para Toasts --- */
+
+/* Éxito (menta) */
+.fika-toast-success {
+  border-color: var(--menta);
+  box-shadow: 0 4px 20px rgba(168, 230, 207, 0.3);
+}
+
+.fika-toast-success .fika-toast-icon {
+  background: var(--menta-light);
+  color: #2d7a5a;
+}
+
+/* Error (coral) */
+.fika-toast-error {
+  border-color: var(--coral);
+  box-shadow: 0 4px 20px rgba(255, 111, 97, 0.25);
+}
+
+.fika-toast-error .fika-toast-icon {
+  background: var(--coral-light);
+  color: #c0392b;
+}
+
+/* Advertencia (mandarina) */
+.fika-toast-warning {
+  border-color: var(--mandarina);
+  box-shadow: 0 4px 20px rgba(244, 162, 97, 0.25);
+}
+
+.fika-toast-warning .fika-toast-icon {
+  background: var(--mandarina-light);
+  color: #b86e2a;
+}
+
+/* Info (mandarina suave) */
+.fika-toast-info {
+  border-color: var(--mandarina-light);
+  box-shadow: 0 4px 20px rgba(244, 162, 97, 0.15);
+}
+
+.fika-toast-info .fika-toast-icon {
+  background: var(--lino-warm);
+  color: var(--mandarina);
+}
+
+/* --- Overlay del Modal --- */
+.fika-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 253, 247, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 10001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.fika-modal-overlay-visible {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* --- Modal --- */
+.fika-modal {
+  background: var(--lino);
+  border-radius: 24px;
+  padding: 36px 32px 28px;
+  max-width: 400px;
+  width: 90%;
+  text-align: center;
+  border: 1.5px solid var(--lino-soft);
+  transform: scale(0.85) translateY(20px);
+  opacity: 0;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.3s ease;
+}
+
+.fika-modal-visible {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+
+.fika-modal-exiting {
+  transform: scale(0.9) translateY(10px);
+  opacity: 0;
+  transition: transform 0.2s ease-in, opacity 0.15s ease;
+}
+
+/* Ícono del modal */
+.fika-modal-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0 auto 16px;
+}
+
+/* Título del modal */
+.fika-modal-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.25rem;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+/* Mensaje del modal */
+.fika-modal-message {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 24px;
+  max-height: 120px;
+  overflow-y: auto;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+
+/* Botón del modal */
+.fika-modal-btn {
+  display: inline-block;
+  padding: 12px 40px;
+  border: none;
+  border-radius: 14px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.fika-modal-btn:hover {
+  transform: translateY(-2px);
+}
+
+.fika-modal-btn:active {
+  transform: translateY(0);
+}
+
+/* --- Variantes de color para Modales --- */
+
+/* Éxito */
+.fika-modal-icon-success {
+  background: var(--menta-light);
+  color: #2d7a5a;
+}
+
+.fika-modal-btn-success {
+  background: var(--menta);
+  color: #1a5c3e;
+  box-shadow: 0 4px 16px rgba(168, 230, 207, 0.4);
+}
+
+.fika-modal-btn-success:hover {
+  box-shadow: 0 6px 24px rgba(168, 230, 207, 0.5);
+}
+
+.fika-modal-success {
+  box-shadow: 0 8px 40px rgba(168, 230, 207, 0.3);
+}
+
+/* Error */
+.fika-modal-icon-error {
+  background: var(--coral-light);
+  color: #c0392b;
+}
+
+.fika-modal-btn-error {
+  background: var(--coral);
+  color: white;
+  box-shadow: 0 4px 16px rgba(255, 111, 97, 0.35);
+}
+
+.fika-modal-btn-error:hover {
+  box-shadow: 0 6px 24px rgba(255, 111, 97, 0.45);
+}
+
+.fika-modal-error {
+  box-shadow: 0 8px 40px rgba(255, 111, 97, 0.2);
+}
+
+/* Advertencia */
+.fika-modal-icon-warning {
+  background: var(--mandarina-light);
+  color: #b86e2a;
+}
+
+.fika-modal-btn-warning {
+  background: var(--mandarina);
+  color: white;
+  box-shadow: 0 4px 16px rgba(244, 162, 97, 0.35);
+}
+
+.fika-modal-btn-warning:hover {
+  box-shadow: 0 6px 24px rgba(244, 162, 97, 0.45);
+}
+
+.fika-modal-warning {
+  box-shadow: 0 8px 40px rgba(244, 162, 97, 0.2);
+}
+
+/* Info */
+.fika-modal-icon-info {
+  background: var(--lino-warm);
+  color: var(--mandarina);
+}
+
+.fika-modal-btn-info {
+  background: var(--mandarina);
+  color: white;
+  box-shadow: 0 4px 16px rgba(244, 162, 97, 0.3);
+}
+
+.fika-modal-btn-info:hover {
+  box-shadow: 0 6px 24px rgba(244, 162, 97, 0.4);
+}
+
+.fika-modal-info {
+  box-shadow: 0 8px 40px rgba(244, 162, 97, 0.15);
+}
